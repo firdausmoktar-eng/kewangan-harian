@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kewangan Harian</title>
+<style>
+:root{
+  --bg:#0f1720;--panel:#16212d;--panel2:#1d2b3a;--line:#2a3a4c;--text:#e8eef4;--mute:#8da0b3;
+  --in:#2fbf8a;--out:#ef6b5b;--note:#e0b04a;--acc:#5aa9e6;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+header{padding:20px 18px 8px;max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:22px;letter-spacing:.2px}
+h1 span{color:var(--in)}
+.date-pick{display:flex;gap:6px;align-items:center}
+input,select,textarea,button{font:inherit;color:var(--text)}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:600}
+main{max-width:960px;margin:auto;padding:0 14px}
+nav{display:flex;gap:6px;background:var(--panel);padding:6px;border-radius:var(--r);margin:10px 0 16px;overflow-x:auto}
+nav button{flex:1;background:none;color:var(--mute);white-space:nowrap}
+nav button.on{background:var(--panel2);color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border-radius:var(--r);padding:16px;border-left:4px solid var(--acc)}
+.card.in{border-color:var(--in)}.card.out{border-color:var(--out)}.card.note{border-color:var(--note)}
+.card small{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.card b{display:block;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}
+.card em{font-style:normal;font-size:12px;color:var(--mute)}
+.box{background:var(--panel);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.box h2{font-size:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btn-in{background:var(--in);color:#06281b}.btn-out{background:var(--out);color:#2c0a06}.btn-note{background:var(--note);color:#2b2003}
+.btn-ghost{background:var(--panel2);color:var(--text)}
+.list{list-style:none}
+.list li{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.list li:last-child{border:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.meta{flex:1;min-width:0}
+.meta div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--mute);font-size:12px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.amt.in{color:var(--in)}.amt.out{color:var(--out)}
+.del{background:none;color:var(--mute);padding:4px 8px;font-size:18px}
+.del:hover{color:var(--out)}
+.empty{color:var(--mute);text-align:center;padding:18px;font-size:14px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;font-size:13px}
+.bar .t{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bar .f{height:100%;border-radius:6px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:8px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.col .pair{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.col .p{width:45%;max-width:14px;border-radius:4px 4px 0 0;min-height:2px}
+.col small{font-size:10px;color:var(--mute)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.hide{display:none}
+.note-item{padding:12px;background:var(--panel2);border-radius:10px;margin-bottom:8px}
+.note-item small{color:var(--mute)}
+.note-item p{margin-top:6px;white-space:pre-wrap;line-height:1.45}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:520px){.bar{grid-template-columns:80px 1fr 80px}.card b{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>💰 Kewangan <span>Harian</span></h1>
+  <div class="date-pick">
+    <button class="btn-ghost" id="prev">‹</button>
+    <input type="date" id="day" style="width:auto">
+    <button class="btn-ghost" id="next">›</button>
+  </div>
+</header>
+
+<main>
+  <nav>
+    <button data-tab="ringkasan" class="on">📊 Ringkasan</button>
+    <button data-tab="masukan">⬇️ Masukan</button>
+    <button data-tab="belian">🛒 Belian</button>
+    <button data-tab="catatan">📝 Catatan</button>
+    <button data-tab="tetapan">⚙️ Data</button>
+  </nav>
+
+  <!-- Kad jumlah: sentiasa kelihatan -->
+  <section class="cards">
+    <div class="card"><small>Baki Keseluruhan</small><b id="tBaki">RM0.00</b><em>Semua masukan − semua belian</em></div>
+    <div class="card in"><small>Jumlah Masukan</small><b id="tIn">RM0.00</b><em id="tInN">0 rekod</em></div>
+    <div class="card out"><small>Jumlah Belian</small><b id="tOut">RM0.00</b><em id="tOutN">0 rekod</em></div>
+    <div class="card note"><small>Catatan Harian</small><b id="tNote">0</b><em>Jumlah catatan</em></div>
+  </section>
+
+  <!-- RINGKASAN -->
+  <section id="ringkasan">
+    <div class="box">
+      <h2>Hari ini — <span id="dayLabel"></span></h2>
+      <div class="cards" style="margin:0">
+        <div class="card in"><small>Masukan</small><b id="dIn">RM0.00</b></div>
+        <div class="card out"><small>Belian</small><b id="dOut">RM0.00</b></div>
+        <div class="card"><small>Bersih</small><b id="dNet">RM0.00</b></div>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Bulan ini — <span id="monLabel"></span></h2>
+      <div class="cards" style="margin:0 0 12px">
+        <div class="card in"><small>Masukan</small><b id="mIn">RM0.00</b></div>
+        <div class="card out"><small>Belian</small><b id="mOut">RM0.00</b></div>
+        <div class="card"><small>Bersih</small><b id="mNet">RM0.00</b></div>
+      </div>
+      <h2 style="margin-top:6px">7 hari terakhir</h2>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i style="background:var(--in)"></i>Masukan</span><span><i style="background:var(--out)"></i>Belian</span></div>
+    </div>
+    <div class="box">
+      <h2>Belian ikut kategori (keseluruhan)</h2>
+      <div class="bars" id="catBars"></div>
+    </div>
+    <div class="box">
+      <h2>Semua transaksi hari ini</h2>
+      <ul class="list" id="todayList"></ul>
+    </div>
+  </section>
+
+  <!-- MASUKAN -->
+  <section id="masukan" class="hide">
+    <div class="box">
+      <h2>Tambah masukan duit</h2>
+      <form id="fIn" class="grid">
+        <input name="desc" placeholder="Keterangan (cth: Gaji)" required>
+        <input name="amt" type="number" step="0.01" min="0.01" placeholder="Jumlah (RM)" required>
+        <select name="cat"><option>Gaji</option><option>Elaun</option><option>Jualan</option><option>Bonus</option><option>Hadiah</option><option>Lain-lain</option></select>
+        <button class="btn-in">+ Simpan Masukan</button>
+      </form>
+    </div>
+    <div class="box"><h2>Masukan pada <span class="dl"></span> — <span id="inDaySum"></span></h2><ul class="list" id="inList"></ul></div>
+  </section>
+
+  <!-- BELIAN -->
+  <section id="belian" class="hide">
+    <div class="box">
+      <h2>Tambah belian</h2>
+      <form id="fOut" class="grid">
+        <input name="desc" placeholder="Barang / perkara" required>
+        <input name="amt" type="number" step="0.01" min="0.01" placeholder="Harga (RM)" required>
+        <select name="cat"><option>Makanan</option><option>Minyak / Pengangkutan</option><option>Bil</option><option>Barang Dapur</option><option>Kesihatan</option><option>Hiburan</option><option>Pakaian</option><option>Lain-lain</option></select>
+        <select name="pay"><option>Tunai</option><option>Kad</option><option>e-Wallet</option><option>Pindahan Bank</option></select>
+        <button class="btn-out">+ Simpan Belian</button>
+      </form>
+    </div>
+    <div class="box"><h2>Belian pada <span class="dl"></span> — <span id="outDaySum"></span></h2><ul class="list" id="outList"></ul></div>
+  </section>
+
+  <!-- CATATAN -->
+  <section id="catatan" class="hide">
+    <div class="box">
+      <h2>Catatan harian</h2>
+      <form id="fNote">
+        <textarea name="text" rows="4" placeholder="Apa yang berlaku hari ini? Rancangan belanja, peringatan, dll." required></textarea>
+        <button class="btn-note" style="margin-top:10px">+ Simpan Catatan</button>
+      </form>
+    </div>
+    <div class="box"><h2>Catatan pada <span class="dl"></span></h2><div id="noteList"></div></div>
+  </section>
+
+  <!-- DATA -->
+  <section id="tetapan" class="hide">
+    <div class="box">
+      <h2>Eksport & Import</h2>
+      <p style="color:var(--mute);font-size:14px;margin-bottom:12px">Data disimpan dalam pelayar peranti ini. Buat sandaran (backup) secara berkala.</p>
+      <div class="tools">
+        <button class="btn-ghost" id="expCsv">⬇ Eksport CSV (Excel)</button>
+        <button class="btn-ghost" id="expJson">⬇ Sandaran JSON</button>
+        <label class="btn-ghost" style="padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer">⬆ Pulihkan JSON<input type="file" id="impJson" accept=".json" hidden></label>
+        <button class="btn-out" id="wipe">🗑 Padam semua data</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='kewangan-harian-v1';
+let mem={tx:[],notes:[]};
+function load(){try{const s=localStorage.getItem(KEY);if(s)mem=JSON.parse(s)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){toast('Gagal simpan dalam pelayar')}}
+load();
+
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const rm=n=>'RM'+Number(n).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDay=s=>new Date(s+'T00:00').toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+
+const dayIn=$('#day'); dayIn.value=iso(new Date());
+$('#prev').onclick=()=>shift(-1); $('#next').onclick=()=>shift(1);
+dayIn.onchange=render;
+function shift(n){const d=new Date(dayIn.value+'T00:00');d.setDate(d.getDate()+n);dayIn.value=iso(d);render()}
+
+$$('nav button').forEach(b=>b.onclick=()=>{
+  $$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['ringkasan','masukan','belian','catatan','tetapan'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));
+});
+
+function addTx(type,form){
+  const f=new FormData(form);
+  mem.tx.push({id:uid(),type,date:dayIn.value,desc:f.get('desc').trim(),amt:+f.get('amt'),cat:f.get('cat'),pay:f.get('pay')||'',t:Date.now()});
+  save();form.reset();render();toast(type==='in'?'Masukan disimpan':'Belian disimpan');
+}
+$('#fIn').onsubmit=e=>{e.preventDefault();addTx('in',e.target)};
+$('#fOut').onsubmit=e=>{e.preventDefault();addTx('out',e.target)};
+$('#fNote').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('text').trim();if(!t)return;
+  mem.notes.push({id:uid(),date:dayIn.value,text:t,t:Date.now()});save();e.target.reset();render();toast('Catatan disimpan')};
+
+function del(kind,id){if(!confirm('Padam rekod ini?'))return;mem[kind]=mem[kind].filter(x=>x.id!==id);save();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)del(b.dataset.kind,b.dataset.del)});
+
+const sum=(arr,type)=>arr.filter(x=>x.type===type).reduce((a,b)=>a+b.amt,0);
+function txLi(x){return `<li><span class="dot" style="background:var(--${x.type})"></span>
+  <div class="meta"><div>${esc(x.desc)}</div><small>${esc(x.cat)}${x.pay?' · '+esc(x.pay):''}</small></div>
+  <span class="amt ${x.type}">${x.type==='in'?'+':'−'}${rm(x.amt)}</span>
+  <button class="del" data-kind="tx" data-del="${x.id}" title="Padam">×</button></li>`}
+const listOr=(items,html,msg)=>items.length?items.map(html).join(''):`<li class="empty">${msg}</li>`;
+
+function render(){
+  const d=dayIn.value, mon=d.slice(0,7);
+  const tIn=sum(mem.tx,'in'), tOut=sum(mem.tx,'out');
+  $('#tBaki').textContent=rm(tIn-tOut);$('#tBaki').style.color=tIn-tOut<0?'var(--out)':'';
+  $('#tIn').textContent=rm(tIn);$('#tOut').textContent=rm(tOut);
+  $('#tInN').textContent=mem.tx.filter(x=>x.type==='in').length+' rekod';
+  $('#tOutN').textContent=mem.tx.filter(x=>x.type==='out').length+' rekod';
+  $('#tNote').textContent=mem.notes.length;
+
+  const today=mem.tx.filter(x=>x.date===d).sort((a,b)=>b.t-a.t);
+  const dI=sum(today,'in'), dO=sum(today,'out');
+  $('#dayLabel').textContent=fmtDay(d); $$('.dl').forEach(e=>e.textContent=fmtDay(d));
+  $('#dIn').textContent=rm(dI);$('#dOut').textContent=rm(dO);$('#dNet').textContent=rm(dI-dO);
+
+  const m=mem.tx.filter(x=>x.date.startsWith(mon)), mI=sum(m,'in'), mO=sum(m,'out');
+  $('#monLabel').textContent=new Date(d+'T00:00').toLocaleDateString('ms-MY',{month:'long',year:'numeric'});
+  $('#mIn').textContent=rm(mI);$('#mOut').textContent=rm(mO);$('#mNet').textContent=rm(mI-mO);
+
+  // carta 7 hari
+  const days=[...Array(7)].map((_,i)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()-6+i);return iso(x)});
+  const vals=days.map(k=>{const a=mem.tx.filter(x=>x.date===k);return[sum(a,'in'),sum(a,'out')]});
+  const mx=Math.max(1,...vals.flat());
+  $('#chart').innerHTML=days.map((k,i)=>`<div class="col" title="${k}: +${rm(vals[i][0])} / −${rm(vals[i][1])}"><div class="pair">
+    <div class="p" style="height:${vals[i][0]/mx*100}%;background:var(--in)"></div>
+    <div class="p" style="height:${vals[i][1]/mx*100}%;background:var(--out)"></div></div>
+    <small>${new Date(k+'T00:00').toLocaleDateString('ms-MY',{weekday:'short'})}</small></div>`).join('');
+
+  // kategori
+  const cats={};mem.tx.filter(x=>x.type==='out').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amt);
+  const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]), cm=Math.max(1,...ce.map(c=>c[1]));
+  $('#catBars').innerHTML=ce.length?ce.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${v/cm*100}%;background:var(--out)"></div></div><span class="v">${rm(v)}</span></div>`).join(''):'<div class="empty">Belum ada belian</div>';
+
+  $('#todayList').innerHTML=listOr(today,txLi,'Tiada transaksi pada hari ini');
+  const ins=today.filter(x=>x.type==='in'), outs=today.filter(x=>x.type==='out');
+  $('#inList').innerHTML=listOr(ins,txLi,'Tiada masukan');$('#inDaySum').textContent=rm(dI);
+  $('#outList').innerHTML=listOr(outs,txLi,'Tiada belian');$('#outDaySum').textContent=rm(dO);
+
+  const notes=mem.notes.filter(n=>n.date===d).sort((a,b)=>b.t-a.t);
+  $('#noteList').innerHTML=notes.length?notes.map(n=>`<div class="note-item"><div style="display:flex;justify-content:space-between"><small>${new Date(n.t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}</small><button class="del" data-kind="notes" data-del="${n.id}">×</button></div><p>${esc(n.text)}</p></div>`).join(''):'<div class="empty">Tiada catatan</div>';
+}
+
+function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
+$('#expCsv').onclick=()=>{
+  const rows=[['Tarikh','Jenis','Keterangan','Kategori','Bayaran','Jumlah (RM)']];
+  [...mem.tx].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.type==='in'?'Masukan':'Belian',x.desc,x.cat,x.pay,(x.type==='in'?1:-1)*x.amt]));
+  rows.push([],['','','JUMLAH MASUKAN','','',sum(mem.tx,'in')],['','','JUMLAH BELIAN','','',-sum(mem.tx,'out')],['','','BAKI','','',sum(mem.tx,'in')-sum(mem.tx,'out')]);
+  dl('kewangan-harian.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+};
+$('#expJson').onclick=()=>dl('kewangan-sandaran-'+iso(new Date())+'.json',JSON.stringify(mem,null,2),'application/json');
+$('#impJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.tx))throw 0;mem={tx:d.tx,notes:d.notes||[]};save();render();toast('Data dipulihkan')}catch(_){toast('Fail tidak sah')}})};
+$('#wipe').onclick=()=>{if(confirm('Padam SEMUA data? Tindakan ini tidak boleh diundur.')){mem={tx:[],notes:[]};save();render();toast('Semua data dipadam')}};
+
+render();
+</script>
+</body>
+</html>
