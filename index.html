@@ -84,15 +84,18 @@ nav button.on{background:var(--panel2);color:var(--text)}
     <button data-tab="ringkasan" class="on">📊 Ringkasan</button>
     <button data-tab="masukan">⬇️ Masukan</button>
     <button data-tab="belian">🛒 Belian</button>
+    <button data-tab="van">🚐 Sewaan Van</button>
+    <button data-tab="ccm">🚗 CCM Kereta</button>
+    <button data-tab="bil">🧾 Bil</button>
     <button data-tab="catatan">📝 Catatan</button>
     <button data-tab="tetapan">⚙️ Data</button>
   </nav>
 
   <!-- Kad jumlah: sentiasa kelihatan -->
   <section class="cards">
-    <div class="card"><small>Baki Keseluruhan</small><b id="tBaki">RM0.00</b><em>Semua masukan − semua belian</em></div>
-    <div class="card in"><small>Jumlah Masukan</small><b id="tIn">RM0.00</b><em id="tInN">0 rekod</em></div>
-    <div class="card out"><small>Jumlah Belian</small><b id="tOut">RM0.00</b><em id="tOutN">0 rekod</em></div>
+    <div class="card"><small>Baki Keseluruhan</small><b id="tBaki">RM0.00</b><em>Semua duit masuk − semua duit keluar</em></div>
+    <div class="card in"><small>Jumlah Duit Masuk</small><b id="tIn">RM0.00</b><em id="tInN">0 rekod</em></div>
+    <div class="card out"><small>Jumlah Duit Keluar</small><b id="tOut">RM0.00</b><em id="tOutN">0 rekod</em></div>
     <div class="card note"><small>Catatan Harian</small><b id="tNote">0</b><em>Jumlah catatan</em></div>
   </section>
 
@@ -118,7 +121,11 @@ nav button.on{background:var(--panel2);color:var(--text)}
       <div class="legend"><span><i style="background:var(--in)"></i>Masukan</span><span><i style="background:var(--out)"></i>Belian</span></div>
     </div>
     <div class="box">
-      <h2>Belian ikut kategori (keseluruhan)</h2>
+      <h2>Jumlah setiap modul (keseluruhan)</h2>
+      <ul class="list" id="modList"></ul>
+    </div>
+    <div class="box">
+      <h2>Duit keluar ikut kategori (keseluruhan)</h2>
       <div class="bars" id="catBars"></div>
     </div>
     <div class="box">
@@ -154,6 +161,66 @@ nav button.on{background:var(--panel2);color:var(--text)}
       </form>
     </div>
     <div class="box"><h2>Belian pada <span class="dl"></span> — <span id="outDaySum"></span></h2><ul class="list" id="outList"></ul></div>
+  </section>
+
+  <!-- SEWAAN VAN -->
+  <section id="van" class="hide">
+    <div class="box">
+      <h2>Rekod sewaan van</h2>
+      <form id="fVan" class="grid">
+        <select name="dir"><option value="in">Terima bayaran sewa</option><option value="out">Bayar sewa van</option></select>
+        <input name="desc" placeholder="Penyewa / pemilik (cth: En. Ali)" required>
+        <input name="days" type="number" min="1" placeholder="Tempoh (hari)">
+        <input name="amt" type="number" step="0.01" min="0.01" placeholder="Jumlah (RM)" required>
+        <select name="pay"><option>Tunai</option><option>Pindahan Bank</option><option>e-Wallet</option><option>Kad</option></select>
+        <button class="btn-in">+ Simpan Sewaan</button>
+      </form>
+    </div>
+    <div class="cards">
+      <div class="card in"><small>Sewa diterima</small><b id="vanIn">RM0.00</b></div>
+      <div class="card out"><small>Sewa dibayar</small><b id="vanOut">RM0.00</b></div>
+      <div class="card"><small>Bersih sewaan van</small><b id="vanNet">RM0.00</b></div>
+    </div>
+    <div class="box"><h2>Semua rekod sewaan van</h2><ul class="list" id="vanList"></ul></div>
+  </section>
+
+  <!-- CCM KERETA -->
+  <section id="ccm" class="hide">
+    <div class="box">
+      <h2>Bayaran CCM kereta</h2>
+      <form id="fCcm" class="grid">
+        <input name="desc" placeholder="Kereta / no. plat" required>
+        <input name="month" type="month" required>
+        <input name="amt" type="number" step="0.01" min="0.01" placeholder="Jumlah (RM)" required>
+        <select name="pay"><option>Pindahan Bank</option><option>Tunai</option><option>Kad</option><option>e-Wallet</option></select>
+        <button class="btn-out">+ Simpan Bayaran</button>
+      </form>
+    </div>
+    <div class="cards">
+      <div class="card out"><small>Jumlah dibayar</small><b id="ccmSum">RM0.00</b><em id="ccmN">0 bayaran</em></div>
+      <div class="card"><small>Bayaran tahun ini</small><b id="ccmYear">RM0.00</b></div>
+    </div>
+    <div class="box"><h2>Sejarah bayaran CCM</h2><ul class="list" id="ccmList"></ul></div>
+  </section>
+
+  <!-- BIL -->
+  <section id="bil" class="hide">
+    <div class="box">
+      <h2>Bayaran bil</h2>
+      <form id="fBil" class="grid">
+        <select name="cat"><option>Elektrik (TNB)</option><option>Air</option><option>Internet</option><option>Telefon</option><option>Astro / TV</option><option>Sewa Rumah</option><option>Insurans</option><option>Cukai</option><option>Lain-lain</option></select>
+        <input name="desc" placeholder="Nota (cth: no. akaun / bulan)">
+        <input name="amt" type="number" step="0.01" min="0.01" placeholder="Jumlah (RM)" required>
+        <select name="pay"><option>Pindahan Bank</option><option>Tunai</option><option>Kad</option><option>e-Wallet</option></select>
+        <button class="btn-out">+ Simpan Bil</button>
+      </form>
+    </div>
+    <div class="cards">
+      <div class="card out"><small>Jumlah bil (keseluruhan)</small><b id="bilSum">RM0.00</b></div>
+      <div class="card out"><small>Bil bulan ini</small><b id="bilMon">RM0.00</b></div>
+    </div>
+    <div class="box"><h2>Bil ikut jenis</h2><div class="bars" id="bilBars"></div></div>
+    <div class="box"><h2>Semua bayaran bil</h2><ul class="list" id="bilList"></ul></div>
   </section>
 
   <!-- CATATAN -->
@@ -206,7 +273,7 @@ function shift(n){const d=new Date(dayIn.value+'T00:00');d.setDate(d.getDate()+n
 
 $$('nav button').forEach(b=>b.onclick=()=>{
   $$('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['ringkasan','masukan','belian','catatan','tetapan'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));
+  ['ringkasan','masukan','belian','van','ccm','bil','catatan','tetapan'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));
 });
 
 function addTx(type,form){
@@ -216,6 +283,21 @@ function addTx(type,form){
 }
 $('#fIn').onsubmit=e=>{e.preventDefault();addTx('in',e.target)};
 $('#fOut').onsubmit=e=>{e.preventDefault();addTx('out',e.target)};
+
+// Modul tambahan: sewaan van, CCM kereta, bil
+const MODS={umum:'Masukan & Belian',van:'Sewaan Van',ccm:'CCM Kereta',bil:'Bil'};
+const modOf=x=>x.mod||'umum';
+function addMod(mod,type,form,extra,msg){
+  const f=new FormData(form);
+  mem.tx.push({id:uid(),mod,type,date:dayIn.value,desc:(f.get('desc')||'').trim(),amt:+f.get('amt'),pay:f.get('pay')||'',t:Date.now(),...extra(f)});
+  save();form.reset();render();toast(msg);
+}
+$('#fVan').onsubmit=e=>{e.preventDefault();const dir=new FormData(e.target).get('dir');
+  addMod('van',dir,e.target,f=>({cat:'Sewaan Van',days:+f.get('days')||0}),'Sewaan van disimpan')};
+$('#fCcm').onsubmit=e=>{e.preventDefault();
+  addMod('ccm','out',e.target,f=>({cat:'CCM Kereta',month:f.get('month')}),'Bayaran CCM disimpan')};
+$('#fBil').onsubmit=e=>{e.preventDefault();
+  addMod('bil','out',e.target,f=>({cat:f.get('cat'),desc:(f.get('desc')||'').trim()||f.get('cat')}),'Bil disimpan')};
 $('#fNote').onsubmit=e=>{e.preventDefault();const t=new FormData(e.target).get('text').trim();if(!t)return;
   mem.notes.push({id:uid(),date:dayIn.value,text:t,t:Date.now()});save();e.target.reset();render();toast('Catatan disimpan')};
 
@@ -226,9 +308,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(
 
 const sum=(arr,type)=>arr.filter(x=>x.type===type).reduce((a,b)=>a+b.amt,0);
 function txLi(x){return `<li><span class="dot" style="background:var(--${x.type})"></span>
-  <div class="meta"><div>${esc(x.desc)}</div><small>${esc(x.cat)}${x.pay?' · '+esc(x.pay):''}</small></div>
+  <div class="meta"><div>${esc(x.desc)}</div><small>${esc(x.cat)}${x.month?' · '+esc(fmtMon(x.month)):''}${x.days?' · '+x.days+' hari':''}${x.mod?' · '+esc(x.date):''}${x.pay?' · '+esc(x.pay):''}</small></div>
   <span class="amt ${x.type}">${x.type==='in'?'+':'−'}${rm(x.amt)}</span>
   <button class="del" data-kind="tx" data-del="${x.id}" title="Padam">×</button></li>`}
+const fmtMon=s=>new Date(s+'-01T00:00').toLocaleDateString('ms-MY',{month:'long',year:'numeric'});
+const bars=(obj,color)=>{const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...e.map(c=>c[1]));
+  return e.length?e.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${v/m*100}%;background:${color}"></div></div><span class="v">${rm(v)}</span></div>`).join(''):'<div class="empty">Belum ada rekod</div>'};
+const byNew=(a,b)=>b.date.localeCompare(a.date)||b.t-a.t;
 const listOr=(items,html,msg)=>items.length?items.map(html).join(''):`<li class="empty">${msg}</li>`;
 
 function render(){
@@ -264,9 +350,32 @@ function render(){
   $('#catBars').innerHTML=ce.length?ce.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${v/cm*100}%;background:var(--out)"></div></div><span class="v">${rm(v)}</span></div>`).join(''):'<div class="empty">Belum ada belian</div>';
 
   $('#todayList').innerHTML=listOr(today,txLi,'Tiada transaksi pada hari ini');
-  const ins=today.filter(x=>x.type==='in'), outs=today.filter(x=>x.type==='out');
-  $('#inList').innerHTML=listOr(ins,txLi,'Tiada masukan');$('#inDaySum').textContent=rm(dI);
-  $('#outList').innerHTML=listOr(outs,txLi,'Tiada belian');$('#outDaySum').textContent=rm(dO);
+  const ins=today.filter(x=>x.type==='in'&&!x.mod), outs=today.filter(x=>x.type==='out'&&!x.mod);
+  const dIu=sum(ins,'in'), dOu=sum(outs,'out');
+
+  // jumlah setiap modul
+  $('#modList').innerHTML=Object.entries(MODS).map(([k,label])=>{const a=mem.tx.filter(x=>modOf(x)===k),i=sum(a,'in'),o=sum(a,'out'),n=i-o;
+    return `<li><div class="meta"><div>${label}</div><small>Masuk ${rm(i)} · Keluar ${rm(o)} · ${a.length} rekod</small></div><span class="amt ${n<0?'out':'in'}">${n<0?'−':'+'}${rm(Math.abs(n))}</span></li>`}).join('')
+    +`<li><div class="meta"><div><b>JUMLAH KESELURUHAN</b></div><small>Semua modul</small></div><span class="amt ${tIn-tOut<0?'out':'in'}">${tIn-tOut<0?'−':'+'}${rm(Math.abs(tIn-tOut))}</span></li>`;
+
+  // sewaan van
+  const van=mem.tx.filter(x=>x.mod==='van').sort(byNew), vI=sum(van,'in'), vO=sum(van,'out');
+  $('#vanIn').textContent=rm(vI);$('#vanOut').textContent=rm(vO);$('#vanNet').textContent=rm(vI-vO);
+  $('#vanList').innerHTML=listOr(van,txLi,'Belum ada rekod sewaan van');
+
+  // CCM kereta
+  const ccm=mem.tx.filter(x=>x.mod==='ccm').sort(byNew);
+  $('#ccmSum').textContent=rm(sum(ccm,'out'));$('#ccmN').textContent=ccm.length+' bayaran';
+  $('#ccmYear').textContent=rm(sum(ccm.filter(x=>(x.month||x.date).startsWith(d.slice(0,4))),'out'));
+  $('#ccmList').innerHTML=listOr(ccm,txLi,'Belum ada bayaran CCM');
+
+  // bil
+  const bil=mem.tx.filter(x=>x.mod==='bil').sort(byNew), bc={};bil.forEach(x=>bc[x.cat]=(bc[x.cat]||0)+x.amt);
+  $('#bilSum').textContent=rm(sum(bil,'out'));$('#bilMon').textContent=rm(sum(bil.filter(x=>x.date.startsWith(mon)),'out'));
+  $('#bilBars').innerHTML=bars(bc,'var(--out)');
+  $('#bilList').innerHTML=listOr(bil,txLi,'Belum ada bayaran bil');
+  $('#inList').innerHTML=listOr(ins,txLi,'Tiada masukan');$('#inDaySum').textContent=rm(dIu);
+  $('#outList').innerHTML=listOr(outs,txLi,'Tiada belian');$('#outDaySum').textContent=rm(dOu);
 
   const notes=mem.notes.filter(n=>n.date===d).sort((a,b)=>b.t-a.t);
   $('#noteList').innerHTML=notes.length?notes.map(n=>`<div class="note-item"><div style="display:flex;justify-content:space-between"><small>${new Date(n.t).toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}</small><button class="del" data-kind="notes" data-del="${n.id}">×</button></div><p>${esc(n.text)}</p></div>`).join(''):'<div class="empty">Tiada catatan</div>';
@@ -274,9 +383,11 @@ function render(){
 
 function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
 $('#expCsv').onclick=()=>{
-  const rows=[['Tarikh','Jenis','Keterangan','Kategori','Bayaran','Jumlah (RM)']];
-  [...mem.tx].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.type==='in'?'Masukan':'Belian',x.desc,x.cat,x.pay,(x.type==='in'?1:-1)*x.amt]));
-  rows.push([],['','','JUMLAH MASUKAN','','',sum(mem.tx,'in')],['','','JUMLAH BELIAN','','',-sum(mem.tx,'out')],['','','BAKI','','',sum(mem.tx,'in')-sum(mem.tx,'out')]);
+  const rows=[['Tarikh','Modul','Jenis','Keterangan','Kategori','Bayaran','Jumlah (RM)']];
+  [...mem.tx].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,MODS[modOf(x)],x.type==='in'?'Masuk':'Keluar',x.desc,x.cat+(x.month?' ('+x.month+')':''),x.pay,(x.type==='in'?1:-1)*x.amt]));
+  rows.push([]);
+  Object.entries(MODS).forEach(([k,l])=>{const a=mem.tx.filter(x=>modOf(x)===k);rows.push(['','','','JUMLAH '+l.toUpperCase(),'','',sum(a,'in')-sum(a,'out')])});
+  rows.push(['','','','JUMLAH DUIT MASUK','','',sum(mem.tx,'in')],['','','','JUMLAH DUIT KELUAR','','',-sum(mem.tx,'out')],['','','','BAKI KESELURUHAN','','',sum(mem.tx,'in')-sum(mem.tx,'out')]);
   dl('kewangan-harian.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
 };
 $('#expJson').onclick=()=>dl('kewangan-sandaran-'+iso(new Date())+'.json',JSON.stringify(mem,null,2),'application/json');
