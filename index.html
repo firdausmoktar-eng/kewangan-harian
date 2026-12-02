@@ -93,7 +93,7 @@ nav button.on{background:var(--panel2);color:var(--text)}
 
   <!-- Kad jumlah: sentiasa kelihatan -->
   <section class="cards">
-    <div class="card"><small>Baki Keseluruhan</small><b id="tBaki">RM0.00</b><em>Semua duit masuk − semua duit keluar</em></div>
+    <div class="card"><small>Baki Keseluruhan</small><b id="tBaki">RM0.00</b><em>Masuk − keluar (tidak termasuk sewaan van)</em></div>
     <div class="card in"><small>Jumlah Duit Masuk</small><b id="tIn">RM0.00</b><em id="tInN">0 rekod</em></div>
     <div class="card out"><small>Jumlah Duit Keluar</small><b id="tOut">RM0.00</b><em id="tOutN">0 rekod</em></div>
     <div class="card note"><small>Catatan Harian</small><b id="tNote">0</b><em>Jumlah catatan</em></div>
@@ -123,6 +123,10 @@ nav button.on{background:var(--panel2);color:var(--text)}
     <div class="box">
       <h2>Jumlah setiap modul (keseluruhan)</h2>
       <ul class="list" id="modList"></ul>
+    </div>
+    <div class="box">
+      <h2>Sewaan van (berasingan)</h2>
+      <ul class="list" id="vanSep"></ul>
     </div>
     <div class="box">
       <h2>Duit keluar ikut kategori (keseluruhan)</h2>
@@ -167,6 +171,7 @@ nav button.on{background:var(--panel2);color:var(--text)}
   <section id="van" class="hide">
     <div class="box">
       <h2>Rekod sewaan van</h2>
+      <p style="color:var(--mute);font-size:13px;margin:-6px 0 12px">Akaun berasingan: tidak dikira dalam baki & jumlah keseluruhan.</p>
       <form id="fVan" class="grid">
         <select name="dir"><option value="in">Terima bayaran sewa</option><option value="out">Bayar sewa van</option></select>
         <input name="desc" placeholder="Penyewa / pemilik (cth: En. Ali)" required>
@@ -285,7 +290,9 @@ $('#fIn').onsubmit=e=>{e.preventDefault();addTx('in',e.target)};
 $('#fOut').onsubmit=e=>{e.preventDefault();addTx('out',e.target)};
 
 // Modul tambahan: sewaan van, CCM kereta, bil
-const MODS={umum:'Masukan & Belian',van:'Sewaan Van',ccm:'CCM Kereta',bil:'Bil'};
+// Sewaan van diasingkan: tidak dikira dalam baki / jumlah keseluruhan
+const MODS={umum:'Masukan & Belian',ccm:'CCM Kereta',bil:'Bil'};
+const mainTx=()=>mem.tx.filter(x=>x.mod!=='van');
 const modOf=x=>x.mod||'umum';
 function addMod(mod,type,form,extra,msg){
   const f=new FormData(form);
@@ -319,25 +326,25 @@ const listOr=(items,html,msg)=>items.length?items.map(html).join(''):`<li class=
 
 function render(){
   const d=dayIn.value, mon=d.slice(0,7);
-  const tIn=sum(mem.tx,'in'), tOut=sum(mem.tx,'out');
+  const tIn=sum(mainTx(),'in'), tOut=sum(mainTx(),'out');
   $('#tBaki').textContent=rm(tIn-tOut);$('#tBaki').style.color=tIn-tOut<0?'var(--out)':'';
   $('#tIn').textContent=rm(tIn);$('#tOut').textContent=rm(tOut);
-  $('#tInN').textContent=mem.tx.filter(x=>x.type==='in').length+' rekod';
-  $('#tOutN').textContent=mem.tx.filter(x=>x.type==='out').length+' rekod';
+  $('#tInN').textContent=mainTx().filter(x=>x.type==='in').length+' rekod';
+  $('#tOutN').textContent=mainTx().filter(x=>x.type==='out').length+' rekod';
   $('#tNote').textContent=mem.notes.length;
 
-  const today=mem.tx.filter(x=>x.date===d).sort((a,b)=>b.t-a.t);
+  const today=mainTx().filter(x=>x.date===d).sort((a,b)=>b.t-a.t);
   const dI=sum(today,'in'), dO=sum(today,'out');
   $('#dayLabel').textContent=fmtDay(d); $$('.dl').forEach(e=>e.textContent=fmtDay(d));
   $('#dIn').textContent=rm(dI);$('#dOut').textContent=rm(dO);$('#dNet').textContent=rm(dI-dO);
 
-  const m=mem.tx.filter(x=>x.date.startsWith(mon)), mI=sum(m,'in'), mO=sum(m,'out');
+  const m=mainTx().filter(x=>x.date.startsWith(mon)), mI=sum(m,'in'), mO=sum(m,'out');
   $('#monLabel').textContent=new Date(d+'T00:00').toLocaleDateString('ms-MY',{month:'long',year:'numeric'});
   $('#mIn').textContent=rm(mI);$('#mOut').textContent=rm(mO);$('#mNet').textContent=rm(mI-mO);
 
   // carta 7 hari
   const days=[...Array(7)].map((_,i)=>{const x=new Date(d+'T00:00');x.setDate(x.getDate()-6+i);return iso(x)});
-  const vals=days.map(k=>{const a=mem.tx.filter(x=>x.date===k);return[sum(a,'in'),sum(a,'out')]});
+  const vals=days.map(k=>{const a=mainTx().filter(x=>x.date===k);return[sum(a,'in'),sum(a,'out')]});
   const mx=Math.max(1,...vals.flat());
   $('#chart').innerHTML=days.map((k,i)=>`<div class="col" title="${k}: +${rm(vals[i][0])} / −${rm(vals[i][1])}"><div class="pair">
     <div class="p" style="height:${vals[i][0]/mx*100}%;background:var(--in)"></div>
@@ -345,7 +352,7 @@ function render(){
     <small>${new Date(k+'T00:00').toLocaleDateString('ms-MY',{weekday:'short'})}</small></div>`).join('');
 
   // kategori
-  const cats={};mem.tx.filter(x=>x.type==='out').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amt);
+  const cats={};mainTx().filter(x=>x.type==='out').forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.amt);
   const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]), cm=Math.max(1,...ce.map(c=>c[1]));
   $('#catBars').innerHTML=ce.length?ce.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><div class="t"><div class="f" style="width:${v/cm*100}%;background:var(--out)"></div></div><span class="v">${rm(v)}</span></div>`).join(''):'<div class="empty">Belum ada belian</div>';
 
@@ -356,7 +363,9 @@ function render(){
   // jumlah setiap modul
   $('#modList').innerHTML=Object.entries(MODS).map(([k,label])=>{const a=mem.tx.filter(x=>modOf(x)===k),i=sum(a,'in'),o=sum(a,'out'),n=i-o;
     return `<li><div class="meta"><div>${label}</div><small>Masuk ${rm(i)} · Keluar ${rm(o)} · ${a.length} rekod</small></div><span class="amt ${n<0?'out':'in'}">${n<0?'−':'+'}${rm(Math.abs(n))}</span></li>`}).join('')
-    +`<li><div class="meta"><div><b>JUMLAH KESELURUHAN</b></div><small>Semua modul</small></div><span class="amt ${tIn-tOut<0?'out':'in'}">${tIn-tOut<0?'−':'+'}${rm(Math.abs(tIn-tOut))}</span></li>`;
+    +`<li><div class="meta"><div><b>JUMLAH KESELURUHAN</b></div><small>Tidak termasuk sewaan van</small></div><span class="amt ${tIn-tOut<0?'out':'in'}">${tIn-tOut<0?'−':'+'}${rm(Math.abs(tIn-tOut))}</span></li>`;
+  {const v=mem.tx.filter(x=>x.mod==='van'),n=sum(v,'in')-sum(v,'out');
+  $('#vanSep').innerHTML=`<li><span class="dot" style="background:var(--acc)"></span><div class="meta"><div>Sewaan Van (akaun berasingan)</div><small>Masuk ${rm(sum(v,'in'))} · Keluar ${rm(sum(v,'out'))} · ${v.length} rekod</small></div><span class="amt ${n<0?'out':'in'}">${n<0?'−':'+'}${rm(Math.abs(n))}</span></li>`}
 
   // sewaan van
   const van=mem.tx.filter(x=>x.mod==='van').sort(byNew), vI=sum(van,'in'), vO=sum(van,'out');
@@ -384,10 +393,12 @@ function render(){
 function dl(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click()}
 $('#expCsv').onclick=()=>{
   const rows=[['Tarikh','Modul','Jenis','Keterangan','Kategori','Bayaran','Jumlah (RM)']];
-  [...mem.tx].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,MODS[modOf(x)],x.type==='in'?'Masuk':'Keluar',x.desc,x.cat+(x.month?' ('+x.month+')':''),x.pay,(x.type==='in'?1:-1)*x.amt]));
+  const csvRow=x=>rows.push([x.date,MODS[modOf(x)]||'Sewaan Van',x.type==='in'?'Masuk':'Keluar',x.desc,x.cat+(x.month?' ('+x.month+')':''),x.pay,(x.type==='in'?1:-1)*x.amt]);
+  const byDate=(a,b)=>a.date.localeCompare(b.date);
+  mainTx().sort(byDate).forEach(csvRow);
   rows.push([]);
   Object.entries(MODS).forEach(([k,l])=>{const a=mem.tx.filter(x=>modOf(x)===k);rows.push(['','','','JUMLAH '+l.toUpperCase(),'','',sum(a,'in')-sum(a,'out')])});
-  rows.push(['','','','JUMLAH DUIT MASUK','','',sum(mem.tx,'in')],['','','','JUMLAH DUIT KELUAR','','',-sum(mem.tx,'out')],['','','','BAKI KESELURUHAN','','',sum(mem.tx,'in')-sum(mem.tx,'out')]);
+  rows.push(['','','','JUMLAH DUIT MASUK','','',sum(mainTx(),'in')],['','','','JUMLAH DUIT KELUAR','','',-sum(mainTx(),'out')],['','','','BAKI KESELURUHAN','','',sum(mainTx(),'in')-sum(mainTx(),'out')]);
   dl('kewangan-harian.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
 };
 $('#expJson').onclick=()=>dl('kewangan-sandaran-'+iso(new Date())+'.json',JSON.stringify(mem,null,2),'application/json');

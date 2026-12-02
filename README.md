@@ -6,7 +6,7 @@ Sistem kewangan harian ringkas untuk merekod **masukan duit**, **belian** dan **
 - **Ringkasan** – baki keseluruhan, jumlah hari ini, jumlah bulan ini, carta 7 hari dan belian ikut kategori
 - **Masukan** – gaji, elaun, jualan, bonus dan lain-lain
 - **Belian** – kategori + cara bayaran (tunai, kad, e-wallet, pindahan bank)
-- **Sewaan Van** – rekod sewa diterima / dibayar, tempoh (hari), jumlah bersih
+- **Sewaan Van** – akaun berasingan (tidak dikira dalam baki keseluruhan): sewa diterima / dibayar, tempoh, jumlah bersih
 - **CCM Kereta** – bayaran bulanan kereta ikut bulan, jumlah keseluruhan & tahun ini
 - **Bil** – elektrik, air, internet, telefon, Astro, sewa rumah, insurans, cukai; jumlah ikut jenis & bulan
 - **Catatan** – nota harian ikut tarikh
